@@ -1,0 +1,30 @@
+# Rust
+/target/
+**/target/
+**/*.rs.bk
+
+# Tauri
+src-tauri/gen/
+src-tauri/.idea/
+
+# Cargo
+Cargo.lock.bak
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+
+# Signing keys
+*.key
+*.key.pub
+private.key*
+
+# Resources downloaded at build time
+resources/SumatraPDF.exe
+
+# Logs
+*.log

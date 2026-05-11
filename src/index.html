@@ -1,0 +1,2186 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>PrinterMagazijn 2.0 — Mockups</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&family=Geist+Mono:wght@100..900&display=swap" rel="stylesheet">
+<style>
+  /* ────────────────────────────────────────────────────────────
+     Design tokens — warm editorial coffee roastery
+     ──────────────────────────────────────────────────────────── */
+  :root {
+    --bg:           #faf6f0;
+    --bg-paper:    #f3eadc;
+    --surface:     #ffffff;
+    --surface-2:   #fbf6ed;
+    --surface-warm:#f7ede0;
+
+    --ink:        #1a120a;
+    --ink-soft:   #3a2818;
+    --ink-mute:   #756053;
+    --ink-faint:  #a89887;
+
+    --brown:      #7d5e3c;
+    --brown-dk:   #5c4228;
+    --brown-lt:   #b89876;
+    --espresso:   #2a1810;
+    --cream:      #f3e7d4;
+    --log-bg:     #14171b;
+    --log-bg-top: #1c2026;
+
+    --line:       #e6dbcb;
+    --line-soft:  #efe5d4;
+
+    --ok:         #5d7a4a;
+    --warn:       #b8893a;
+    --err:        #a04540;
+    --info:       #4a6a82;
+
+    --r-sm: 6px;
+    --r-md: 10px;
+    --r-lg: 16px;
+    --r-xl: 22px;
+
+    --shadow-soft:    0 1px 2px rgba(80,50,20,.04), 0 1px 0 rgba(255,255,255,.5) inset;
+    --shadow-card:    0 1px 3px rgba(80,50,20,.05), 0 8px 32px -8px rgba(80,50,20,.10);
+    --shadow-elev:    0 4px 12px rgba(80,50,20,.08), 0 24px 48px -16px rgba(80,50,20,.16);
+
+    --font-display: 'Geist', system-ui, sans-serif;
+    --font-body:    'Geist', system-ui, sans-serif;
+    --font-mono:    'Geist Mono', ui-monospace, monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body { height: 100%; }
+
+  body {
+    font-family: var(--font-body);
+    color: var(--ink);
+    background: var(--bg);
+    /* Subtle warm paper grain */
+    background-image:
+      radial-gradient(at 20% 10%, rgba(125,94,60,.04), transparent 40%),
+      radial-gradient(at 80% 90%, rgba(125,94,60,.05), transparent 50%);
+    overflow: hidden;
+  }
+
+  /* Grain overlay for depth */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.7 0 0 0 0 0.5 0 0 0 0 0.3 0 0 0 0.06 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 1;
+    opacity: 0.5;
+    mix-blend-mode: multiply;
+  }
+
+  .app {
+    display: grid;
+    grid-template-columns: 260px 1fr;
+    height: 100vh;
+    position: relative;
+    z-index: 2;
+  }
+
+  /* ────────────────────────────────────────────────────────────
+     SIDEBAR
+     ──────────────────────────────────────────────────────────── */
+  .sidebar {
+    background: var(--surface);
+    border-right: 1px solid var(--line);
+    display: flex; flex-direction: column;
+    position: relative;
+  }
+  .sidebar::after {
+    content: '';
+    position: absolute; right: -1px; top: 0; bottom: 0;
+    width: 1px;
+    background: linear-gradient(to bottom, transparent, var(--brown-lt) 40%, var(--brown-lt) 60%, transparent);
+    opacity: .3;
+  }
+
+  .brand {
+    padding: 24px 24px 20px;
+    border-bottom: 1px dashed var(--line);
+    position: relative;
+  }
+  .brand-mark {
+    display: flex; align-items: center; gap: 12px;
+  }
+  .brand-icon {
+    width: 42px; height: 42px;
+    border-radius: 9px;
+    flex-shrink: 0;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    overflow: hidden;
+    display: grid; place-items: center;
+  }
+  .brand-icon img {
+    width: 100%; height: 100%;
+    object-fit: contain;
+  }
+  .brand-name {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 16px;
+    letter-spacing: -.02em;
+    color: var(--ink);
+    line-height: 1.1;
+  }
+  .brand-sub {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: .14em;
+    color: var(--ink-faint);
+    margin-top: 4px;
+  }
+  .brand-version {
+    position: absolute;
+    top: 24px; right: 24px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--ink-faint);
+    background: var(--surface-warm);
+    padding: 3px 8px;
+    border-radius: 99px;
+    border: 1px solid var(--line);
+  }
+
+  .nav-section {
+    padding: 18px 14px 4px;
+  }
+  .nav-label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: .18em;
+    color: var(--ink-faint);
+    padding: 0 10px 8px;
+  }
+  .nav-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 9px 10px;
+    border-radius: var(--r-sm);
+    color: var(--ink-mute);
+    cursor: pointer;
+    transition: background .15s, color .15s;
+    font-size: 14px;
+    font-weight: 500;
+    margin-bottom: 2px;
+    text-decoration: none;
+    user-select: none;
+    position: relative;
+  }
+  .nav-item:hover {
+    background: var(--surface-warm);
+    color: var(--ink);
+  }
+  .nav-item.active {
+    background: var(--brown);
+    color: #fff;
+  }
+  .nav-item.active::before {
+    content: '';
+    position: absolute; left: -14px; top: 50%;
+    transform: translateY(-50%);
+    width: 3px; height: 22px;
+    background: var(--brown-dk);
+    border-radius: 0 4px 4px 0;
+  }
+  .nav-item svg {
+    width: 16px; height: 16px;
+    stroke-width: 1.75;
+    flex-shrink: 0;
+  }
+  .nav-item .badge {
+    margin-left: auto;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    background: var(--brown);
+    color: var(--cream);
+    padding: 2px 7px;
+    border-radius: 99px;
+  }
+  .nav-item.active .badge {
+    background: rgba(255,255,255,.22);
+    color: #fff;
+  }
+  .nav-item:not(.active) .badge {
+    background: var(--cream);
+    color: var(--brown-dk);
+  }
+
+  .sidebar-foot {
+    margin-top: auto;
+    padding: 16px 24px 18px;
+    border-top: 1px dashed var(--line);
+  }
+  .foot-line {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ink);
+    letter-spacing: -.01em;
+  }
+  .foot-sub {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--ink-faint);
+    margin-top: 2px;
+    letter-spacing: .04em;
+  }
+
+  /* ────────────────────────────────────────────────────────────
+     MAIN
+     ──────────────────────────────────────────────────────────── */
+  .main {
+    overflow-y: auto;
+    display: flex; flex-direction: column;
+  }
+  .topbar {
+    padding: 22px 40px;
+    display: flex; justify-content: space-between; align-items: center;
+    border-bottom: 1px solid var(--line-soft);
+    background:
+      linear-gradient(to bottom, rgba(255,255,255,.5), transparent),
+      var(--bg);
+    position: sticky; top: 0;
+    z-index: 5;
+    backdrop-filter: blur(12px);
+  }
+  .topbar-l { display: flex; flex-direction: column; gap: 4px; }
+  .topbar-title {
+    font-family: var(--font-display);
+    font-size: 24px;
+    font-weight: 600;
+    letter-spacing: -.025em;
+    line-height: 1.1;
+    color: var(--ink);
+  }
+  .topbar-breadcrumb {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: .14em;
+    color: var(--ink-faint);
+  }
+  .topbar-r {
+    display: flex; flex-direction: column; align-items: flex-end; gap: 8px;
+  }
+  .status-row {
+    display: flex; gap: 6px;
+  }
+  .status-chip {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 5px 11px 5px 9px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--ink);
+    cursor: default;
+    transition: background .15s;
+  }
+  .status-chip:hover { background: var(--surface-warm); }
+  .status-chip .sd {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .status-chip.ok   .sd { background: var(--ok);   box-shadow: 0 0 0 3px rgba(93,122,74,.14); }
+  .status-chip.warn .sd { background: var(--warn); box-shadow: 0 0 0 3px rgba(184,137,58,.16); }
+  .status-chip.err  .sd { background: var(--err);  box-shadow: 0 0 0 3px rgba(160,69,64,.16); }
+  .status-chip.idle .sd { background: var(--ink-faint); }
+  .time-stamp {
+    font-family: var(--font-display);
+    font-size: 12px;
+    color: var(--ink-mute);
+    text-align: right;
+    display: flex; align-items: baseline; gap: 8px;
+    font-feature-settings: "tnum";
+  }
+  .time-stamp strong {
+    color: var(--ink);
+    font-weight: 600;
+    font-size: 13px;
+    letter-spacing: -.01em;
+  }
+  .time-stamp .sep { color: var(--ink-faint); }
+
+  .screen {
+    padding: 32px 40px 48px;
+    display: none;
+    animation: fade .35s ease;
+  }
+  .screen.active { display: block; }
+  @keyframes fade {
+    from { opacity: 0; transform: translateY(4px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ────────────────────────────────────────────────────────────
+     PRIMITIVES
+     ──────────────────────────────────────────────────────────── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    padding: 24px;
+    box-shadow: var(--shadow-soft);
+  }
+  .card.warm {
+    background: var(--surface-warm);
+    border-color: var(--line);
+  }
+  .card.dark {
+    background: var(--espresso);
+    color: var(--cream);
+    border: 1px solid var(--espresso);
+  }
+  .card.dark h3,
+  .card.dark .stat-num { color: var(--cream); }
+  .card.dark .stat-label { color: rgba(243,231,212,.6); }
+
+  .card-title {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: .16em;
+    color: var(--ink-faint);
+    margin-bottom: 18px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .card-title-action {
+    color: var(--brown);
+    cursor: pointer;
+    text-transform: none;
+    letter-spacing: .03em;
+    font-size: 11px;
+    font-family: var(--font-body);
+    font-weight: 500;
+  }
+  .card-title-action:hover { color: var(--brown-dk); }
+
+  .btn {
+    font-family: var(--font-body);
+    font-size: 13px;
+    font-weight: 500;
+    padding: 9px 16px;
+    border-radius: var(--r-sm);
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: all .15s;
+    display: inline-flex; align-items: center; gap: 8px;
+    letter-spacing: .01em;
+  }
+  .btn-primary {
+    background: var(--brown);
+    color: #fff;
+    border-color: var(--brown);
+  }
+  .btn-primary:hover {
+    background: var(--brown-dk);
+    border-color: var(--brown-dk);
+  }
+  .btn-secondary {
+    background: var(--surface);
+    color: var(--ink);
+    border-color: var(--line);
+  }
+  .btn-secondary:hover {
+    background: var(--surface-warm);
+    border-color: var(--brown-lt);
+  }
+  .btn-ghost {
+    background: transparent;
+    color: var(--ink-mute);
+    padding: 6px 10px;
+  }
+  .btn-ghost:hover {
+    background: var(--surface-warm);
+    color: var(--ink);
+  }
+  .btn svg { width: 14px; height: 14px; stroke-width: 1.75; }
+  .btn-danger {
+    background: var(--surface);
+    color: var(--err);
+    border-color: rgba(160,69,64,.3);
+  }
+  .btn-danger:hover {
+    background: rgba(160,69,64,.06);
+    border-color: var(--err);
+  }
+
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: .12em;
+    padding: 3px 10px;
+    border-radius: 99px;
+    border: 1px solid;
+    font-weight: 500;
+  }
+  .pill-ok    { color: var(--ok);   border-color: rgba(93,122,74,.3);  background: rgba(93,122,74,.06); }
+  .pill-warn  { color: var(--warn); border-color: rgba(184,137,58,.3); background: rgba(184,137,58,.06); }
+  .pill-err   { color: var(--err);  border-color: rgba(160,69,64,.3);  background: rgba(160,69,64,.06); }
+  .pill-info  { color: var(--info); border-color: rgba(74,106,130,.3); background: rgba(74,106,130,.06); }
+  .pill-mute  { color: var(--ink-mute); border-color: var(--line); background: var(--surface-warm); }
+
+  .dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    display: inline-block;
+  }
+  .dot.live {
+    background: var(--ok);
+    position: relative;
+    animation: live-pulse 1.4s ease-in-out infinite;
+  }
+  @keyframes live-pulse {
+    0%,100% { box-shadow: 0 0 0 0 rgba(93,122,74,.5); }
+    50% { box-shadow: 0 0 0 6px rgba(93,122,74,0); }
+  }
+
+  /* ────────────────────────────────────────────────────────────
+     DASHBOARD
+     ──────────────────────────────────────────────────────────── */
+  .hero {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 24px;
+    margin-bottom: 28px;
+  }
+  .hero-stat .card-title { margin-bottom: 8px; }
+  .stat-num {
+    font-family: var(--font-display);
+    font-size: 72px;
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: -.04em;
+    color: var(--ink);
+    font-feature-settings: "tnum";
+  }
+  .stat-label {
+    font-size: 13px;
+    color: var(--ink-mute);
+    margin-top: 6px;
+  }
+  .stat-delta {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ok);
+    margin-top: 12px;
+    display: inline-flex; align-items: center; gap: 5px;
+    background: rgba(93,122,74,.08);
+    padding: 4px 10px;
+    border-radius: 99px;
+  }
+
+  .status-card {
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .status-card h3 {
+    font-family: var(--font-display);
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: -.015em;
+    line-height: 1.3;
+    margin-bottom: 6px;
+  }
+  .status-meta {
+    display: grid; grid-template-columns: auto 1fr; gap: 6px 14px;
+    margin-top: 18px;
+    font-size: 12px;
+  }
+  .status-meta dt { color: rgba(243,231,212,.5); font-size: 12px; font-weight: 400; }
+  .status-meta dd { color: var(--cream); font-size: 13px; font-weight: 500; letter-spacing: -.005em; }
+
+  .row-2 {
+    display: grid; grid-template-columns: 2fr 1fr; gap: 24px;
+    margin-bottom: 24px;
+  }
+  .row-3 {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px;
+    margin-bottom: 24px;
+  }
+
+  /* Activity feed */
+  .feed { display: flex; flex-direction: column; gap: 4px; }
+  .feed-item {
+    display: grid;
+    grid-template-columns: auto 1fr auto auto;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 4px;
+    border-bottom: 1px dashed var(--line);
+  }
+  .feed-item:last-child { border-bottom: none; }
+  .feed-time {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ink-faint);
+    width: 52px;
+  }
+  .feed-icon {
+    width: 32px; height: 32px;
+    border-radius: 8px;
+    background: var(--surface-warm);
+    display: grid; place-items: center;
+    color: var(--brown-dk);
+    flex-shrink: 0;
+  }
+  .feed-icon.err { background: rgba(160,69,64,.08); color: var(--err); }
+  .feed-icon svg { width: 14px; height: 14px; stroke-width: 1.75; }
+  .feed-body { min-width: 0; }
+  .feed-title { font-size: 14px; font-weight: 500; color: var(--ink); }
+  .feed-sub { font-size: 12px; color: var(--ink-mute); margin-top: 1px; }
+
+  /* Quick actions */
+  .quick-actions { display: grid; gap: 8px; }
+  .qa {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 14px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--r-sm);
+    cursor: pointer;
+    transition: all .15s;
+  }
+  .qa:hover {
+    background: var(--surface-warm);
+    border-color: var(--brown-lt);
+    transform: translateX(2px);
+  }
+  .qa-icon {
+    width: 32px; height: 32px;
+    border-radius: 7px;
+    background: var(--surface-warm);
+    color: var(--brown-dk);
+    display: grid; place-items: center;
+    flex-shrink: 0;
+  }
+  .qa-icon svg { width: 14px; height: 14px; stroke-width: 1.75; }
+  .qa-text { font-size: 13px; font-weight: 500; color: var(--ink); }
+  .qa-sub { font-size: 11px; color: var(--ink-mute); margin-top: 1px; }
+
+  /* Mini stats */
+  .mini-stats {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    overflow: hidden;
+  }
+  .mini {
+    background: var(--surface);
+    padding: 18px 20px;
+  }
+  .mini-label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: .12em;
+    color: var(--ink-faint);
+  }
+  .mini-num {
+    font-family: var(--font-display);
+    font-size: 28px;
+    font-weight: 600;
+    color: var(--ink);
+    margin-top: 4px;
+    line-height: 1;
+    letter-spacing: -.02em;
+    font-feature-settings: "tnum";
+  }
+  .mini-trend {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--ink-mute);
+    margin-top: 6px;
+  }
+
+  /* ────────────────────────────────────────────────────────────
+     QUEUE
+     ──────────────────────────────────────────────────────────── */
+  .toolbar {
+    display: flex; align-items: center; gap: 8px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+  .filter-group {
+    display: inline-flex;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--r-sm);
+    padding: 3px;
+  }
+  .filter {
+    font-size: 12px;
+    font-weight: 500;
+    padding: 6px 12px;
+    border-radius: 5px;
+    cursor: pointer;
+    color: var(--ink-mute);
+    transition: all .15s;
+  }
+  .filter:hover { color: var(--ink); }
+  .filter.on { background: var(--brown); color: #fff; }
+
+  /* Sub-tabs inside Tasks screen */
+  .sub-tabs {
+    display: inline-flex;
+    background: var(--surface-warm);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 3px;
+    margin-bottom: 18px;
+  }
+  .sub-tab {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 7px 14px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink-mute);
+    cursor: pointer;
+    border-radius: 5px;
+    letter-spacing: -.005em;
+    transition: background .12s, color .12s;
+  }
+  .sub-tab:hover { color: var(--ink); }
+  .sub-tab.on {
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: 0 1px 2px rgba(80,50,20,.06), 0 0 0 1px var(--line);
+  }
+  .sub-tab-count {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 600;
+    padding: 1px 7px;
+    border-radius: 99px;
+    background: var(--surface-warm);
+    color: var(--ink-mute);
+    border: 1px solid var(--line);
+  }
+  .sub-tab.on .sub-tab-count { background: var(--brown); color: #fff; border-color: var(--brown); }
+  .sub-tab-count.err { background: rgba(160,69,64,.1); color: var(--err); border-color: rgba(160,69,64,.3); }
+  .sub-tab.on .sub-tab-count.err { background: var(--err); color: #fff; border-color: var(--err); }
+
+  .search {
+    flex: 1; max-width: 280px;
+    position: relative;
+  }
+  .search input {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--r-sm);
+    padding: 8px 12px 8px 32px;
+    font-family: var(--font-body);
+    font-size: 13px;
+    color: var(--ink);
+    outline: none;
+  }
+  .search input:focus { border-color: var(--brown-lt); box-shadow: 0 0 0 3px rgba(125,94,60,.1); }
+  .search svg {
+    position: absolute; left: 10px; top: 50%; transform: translateY(-50%);
+    width: 14px; height: 14px; color: var(--ink-faint);
+    stroke-width: 1.75;
+  }
+
+  .tbl {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    overflow: hidden;
+    border-collapse: collapse;
+  }
+  .tbl thead {
+    background: var(--surface-warm);
+  }
+  .tbl th {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: .12em;
+    color: var(--ink-mute);
+    text-align: left;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--line);
+    font-weight: 500;
+  }
+  .tbl td {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--line-soft);
+    font-size: 13px;
+    vertical-align: middle;
+  }
+  .tbl tbody tr:last-child td { border-bottom: none; }
+  .tbl tbody tr { transition: background .12s; }
+  .tbl tbody tr:hover { background: var(--surface-2); }
+  .tbl .subject { font-weight: 500; color: var(--ink); }
+  .tbl .from { color: var(--ink-mute); font-size: 12px; }
+  .tbl .time { font-family: var(--font-mono); font-size: 11px; color: var(--ink-mute); white-space: nowrap; }
+  .tbl .actions { white-space: nowrap; text-align: right; }
+  .tbl .actions button {
+    background: transparent; border: none; padding: 6px;
+    color: var(--ink-faint); cursor: pointer;
+    border-radius: 4px;
+  }
+  .tbl .actions button:hover { background: var(--surface-warm); color: var(--ink); }
+  .tbl .actions svg { width: 14px; height: 14px; stroke-width: 1.75; }
+
+  /* ────────────────────────────────────────────────────────────
+     LOGS
+     ──────────────────────────────────────────────────────────── */
+  .log-wrap {
+    background: var(--log-bg);
+    border-radius: var(--r-lg);
+    overflow: hidden;
+    border: 1px solid var(--log-bg);
+    box-shadow: var(--shadow-card);
+  }
+  .log-top {
+    padding: 12px 16px;
+    border-bottom: 1px solid rgba(255,255,255,.06);
+    display: flex; align-items: center; gap: 8px;
+    background: var(--log-bg-top);
+  }
+  .log-top .pill {
+    color: var(--cream);
+    border-color: rgba(243,231,212,.2);
+    background: rgba(255,255,255,.04);
+  }
+  .log-body {
+    padding: 16px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 1.8;
+    color: rgba(243,231,212,.85);
+    max-height: 560px;
+    overflow-y: auto;
+  }
+  .log-body::-webkit-scrollbar { width: 8px; }
+  .log-body::-webkit-scrollbar-track { background: transparent; }
+  .log-body::-webkit-scrollbar-thumb { background: rgba(255,255,255,.1); border-radius: 4px; }
+
+  .log-line { display: grid; grid-template-columns: auto auto 1fr; gap: 12px; padding: 1px 0; }
+  .log-time { color: rgba(243,231,212,.4); }
+  .log-level { padding: 0 6px; border-radius: 3px; font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: .1em; height: 18px; line-height: 18px; align-self: center; }
+  .log-level.info { background: rgba(74,106,130,.25); color: #97baD0; }
+  .log-level.ok   { background: rgba(93,122,74,.25); color: #b3d49a; }
+  .log-level.warn { background: rgba(184,137,58,.25); color: #d8b56f; }
+  .log-level.err  { background: rgba(160,69,64,.3); color: #e0918d; }
+  .log-msg { color: rgba(243,231,212,.85); }
+
+  /* ────────────────────────────────────────────────────────────
+     STATISTICS
+     ──────────────────────────────────────────────────────────── */
+  .chart-area {
+    height: 200px;
+    display: flex; align-items: end; gap: 6px;
+    padding-top: 24px;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 12px;
+  }
+  .bar {
+    flex: 1;
+    background: var(--brown-lt);
+    border-radius: 4px 4px 0 0;
+    position: relative;
+    transition: all .2s;
+    min-height: 4px;
+  }
+  .bar:hover { background: var(--brown); }
+  .bar.peak { background: var(--ink); }
+  .bar::after {
+    content: attr(data-value);
+    position: absolute;
+    top: -20px; left: 50%; transform: translateX(-50%);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--ink-mute);
+    opacity: 0;
+    transition: opacity .15s;
+  }
+  .bar:hover::after { opacity: 1; }
+  .chart-x {
+    display: flex; gap: 6px;
+  }
+  .chart-x span {
+    flex: 1; text-align: center;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--ink-faint);
+  }
+
+  .week-line {
+    height: 160px;
+    margin-top: 16px;
+    position: relative;
+  }
+  .week-line svg { width: 100%; height: 100%; }
+
+  .stat-donut-row {
+    display: grid;
+    grid-template-columns: 240px 1fr;
+    gap: 32px;
+    align-items: center;
+  }
+  .donut {
+    position: relative;
+    width: 200px; height: 200px;
+    margin: 0 auto;
+  }
+  .donut-center {
+    position: absolute; inset: 0;
+    display: grid; place-items: center;
+    text-align: center;
+  }
+  .donut-center .num {
+    font-family: var(--font-display);
+    font-size: 30px;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: -.02em;
+    font-feature-settings: "tnum";
+  }
+  .donut-center .lbl {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: .14em;
+    color: var(--ink-faint);
+    margin-top: 4px;
+  }
+  .legend { display: flex; flex-direction: column; gap: 10px; }
+  .legend-item { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px dashed var(--line); font-size: 13px; }
+  .legend-item:last-child { border-bottom: none; }
+  .legend-sw { width: 10px; height: 10px; border-radius: 3px; }
+  .legend-val { font-family: var(--font-mono); color: var(--ink-mute); }
+
+  /* ────────────────────────────────────────────────────────────
+     TEST PRINT
+     ──────────────────────────────────────────────────────────── */
+  .test-hero {
+    background:
+      radial-gradient(at 30% 30%, rgba(125,94,60,.08), transparent 60%),
+      var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--r-xl);
+    padding: 48px;
+    text-align: center;
+    margin-bottom: 24px;
+    position: relative;
+    overflow: hidden;
+  }
+  .test-hero::before {
+    content: '';
+    position: absolute;
+    top: -50px; right: -50px;
+    width: 200px; height: 200px;
+    background: radial-gradient(circle, rgba(125,94,60,.06), transparent);
+    border-radius: 50%;
+  }
+  .test-hero h2 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 28px;
+    line-height: 1.2;
+    letter-spacing: -.025em;
+    color: var(--ink);
+    margin-bottom: 8px;
+  }
+  .test-hero p {
+    color: var(--ink-mute);
+    font-size: 14px;
+    max-width: 480px;
+    margin: 0 auto 28px;
+    line-height: 1.6;
+  }
+  .test-options {
+    display: flex; gap: 8px;
+    justify-content: center;
+    margin-bottom: 28px;
+  }
+  .test-option {
+    background: var(--surface-warm);
+    border: 1px solid var(--line);
+    border-radius: var(--r-sm);
+    padding: 8px 14px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ink-mute);
+    cursor: pointer;
+  }
+  .test-option.on { background: var(--brown); color: #fff; border-color: var(--brown); }
+
+  /* ────────────────────────────────────────────────────────────
+     SETTINGS
+     ──────────────────────────────────────────────────────────── */
+  .settings-layout {
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    gap: 32px;
+  }
+  .settings-nav {
+    display: flex; flex-direction: column; gap: 2px;
+  }
+  .settings-nav-item {
+    padding: 10px 14px;
+    border-radius: var(--r-sm);
+    font-size: 13px;
+    color: var(--ink-mute);
+    cursor: pointer;
+    font-weight: 500;
+    transition: all .15s;
+  }
+  .settings-nav-item:hover { background: var(--surface-warm); color: var(--ink); }
+  .settings-nav-item.on { background: var(--brown); color: #fff; }
+
+  .settings-section h2 {
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: -.02em;
+    margin-bottom: 4px;
+  }
+  .settings-section .sub {
+    font-size: 13px;
+    color: var(--ink-mute);
+    margin-bottom: 24px;
+  }
+
+  .field {
+    margin-bottom: 18px;
+  }
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .field label {
+    display: block;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ink);
+    margin-bottom: 6px;
+  }
+  .field .hint {
+    font-size: 11px;
+    color: var(--ink-faint);
+    margin-top: 4px;
+    font-family: var(--font-mono);
+  }
+  .input, .select {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--r-sm);
+    padding: 9px 12px;
+    font-family: var(--font-body);
+    font-size: 13px;
+    color: var(--ink);
+    outline: none;
+    transition: all .15s;
+  }
+  .input:focus, .select:focus {
+    border-color: var(--brown);
+    box-shadow: 0 0 0 3px rgba(125,94,60,.12);
+  }
+
+  .toggle {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 16px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--r-sm);
+    margin-bottom: 10px;
+  }
+  .toggle-text { flex: 1; }
+  .toggle-title { font-size: 13px; font-weight: 500; color: var(--ink); }
+  .toggle-sub { font-size: 11px; color: var(--ink-mute); margin-top: 2px; }
+  .switch {
+    width: 36px; height: 20px;
+    background: var(--line);
+    border-radius: 99px;
+    position: relative;
+    cursor: pointer;
+    transition: background .15s;
+  }
+  .switch.on { background: var(--brown); }
+  .switch::after {
+    content: '';
+    position: absolute;
+    top: 2px; left: 2px;
+    width: 16px; height: 16px;
+    background: var(--surface);
+    border-radius: 50%;
+    transition: transform .15s;
+    box-shadow: 0 1px 3px rgba(0,0,0,.15);
+  }
+  .switch.on::after { transform: translateX(16px); }
+
+  /* ────────────────────────────────────────────────────────────
+     TROUBLESHOOTING
+     ──────────────────────────────────────────────────────────── */
+  .check-list { display: flex; flex-direction: column; gap: 10px; }
+  .check {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 16px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+  }
+  .check-icon {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    display: grid; place-items: center;
+    flex-shrink: 0;
+  }
+  .check-icon.ok   { background: rgba(93,122,74,.12); color: var(--ok); }
+  .check-icon.err  { background: rgba(160,69,64,.12); color: var(--err); }
+  .check-icon.warn { background: rgba(184,137,58,.12); color: var(--warn); }
+  .check-icon svg { width: 16px; height: 16px; stroke-width: 2; }
+  .check-body h4 { font-size: 13px; font-weight: 500; margin-bottom: 2px; }
+  .check-body p { font-size: 11px; color: var(--ink-mute); font-family: var(--font-mono); }
+
+  /* About */
+  .about-card {
+    text-align: center;
+    padding: 48px 24px;
+    background:
+      radial-gradient(circle at 50% 0%, rgba(125,94,60,.05), transparent 60%),
+      var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--r-xl);
+  }
+  .about-logo {
+    width: 88px; height: 88px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    margin: 0 auto 20px;
+    display: grid; place-items: center;
+    overflow: hidden;
+    box-shadow: 0 8px 24px -8px rgba(80,50,20,.18);
+  }
+  .about-logo img { width: 100%; height: 100%; object-fit: contain; }
+  .about-name {
+    font-family: var(--font-display);
+    font-size: 28px;
+    font-weight: 600;
+    letter-spacing: -.025em;
+    margin-bottom: 4px;
+  }
+  .about-meta {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ink-faint);
+    text-transform: uppercase;
+    letter-spacing: .16em;
+    margin-bottom: 20px;
+  }
+  .about-tagline {
+    color: var(--ink-mute);
+    margin-bottom: 28px;
+    max-width: 360px;
+    margin-left: auto; margin-right: auto;
+    line-height: 1.6;
+    font-size: 14px;
+  }
+  .about-links {
+    display: flex; gap: 8px; justify-content: center;
+  }
+
+  /* Reusable */
+  h3.section-h {
+    font-family: var(--font-display);
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: -.015em;
+  }
+</style>
+</head>
+<body>
+
+<!-- ──────────────────────────────────────────────────────────── -->
+<!-- ICONS (defs) -->
+<!-- ──────────────────────────────────────────────────────────── -->
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="i-dashboard" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></symbol>
+    <symbol id="i-queue" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 7 9 7"/><polyline points="3 12 14 12"/><polyline points="3 17 19 17"/></symbol>
+    <symbol id="i-logs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4z"/><path d="M8 9h8M8 13h6M8 17h4"/></symbol>
+    <symbol id="i-stats" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21V3"/><polyline points="6 17 10 13 14 17 21 10"/></symbol>
+    <symbol id="i-test" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></symbol>
+    <symbol id="i-tools" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></symbol>
+    <symbol id="i-printer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></symbol>
+    <symbol id="i-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></symbol>
+    <symbol id="i-alert-circle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></symbol>
+    <symbol id="i-archive" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
+    <symbol id="i-volume" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14"/></symbol>
+    <symbol id="i-filter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
+    <symbol id="i-zap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></symbol>
+  </defs>
+</svg>
+
+<!-- ──────────────────────────────────────────────────────────── -->
+<!-- APP -->
+<!-- ──────────────────────────────────────────────────────────── -->
+<div class="app">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">
+        <div class="brand-icon">
+          <img src="assets/icon.png" alt="PrinterMagazijn" />
+        </div>
+        <div>
+          <div class="brand-name">PrinterMagazijn</div>
+          <div class="brand-sub">Coffee Tech Solutions</div>
+        </div>
+      </div>
+      <div class="brand-version">v2.0</div>
+    </div>
+
+    <nav class="nav-section">
+      <div class="nav-label">Werk</div>
+      <a class="nav-item active" data-screen="dashboard"><svg><use href="#i-dashboard"/></svg>Dashboard</a>
+      <a class="nav-item" data-screen="tasks"><svg><use href="#i-queue"/></svg>Taken<span class="badge">2</span></a>
+      <a class="nav-item" data-screen="logs"><svg><use href="#i-logs"/></svg>Logboek</a>
+    </nav>
+
+    <nav class="nav-section">
+      <div class="nav-label">Inzicht</div>
+      <a class="nav-item" data-screen="stats"><svg><use href="#i-stats"/></svg>Statistieken</a>
+    </nav>
+
+    <nav class="nav-section">
+      <div class="nav-label">Beheer</div>
+      <a class="nav-item" data-screen="test"><svg><use href="#i-test"/></svg>Test-print</a>
+      <a class="nav-item" data-screen="tools"><svg><use href="#i-tools"/></svg>Diagnose</a>
+      <a class="nav-item" data-screen="settings"><svg><use href="#i-settings"/></svg>Instellingen</a>
+    </nav>
+
+    <div class="sidebar-foot">
+      <div class="foot-line">PrinterMagazijn 2.0</div>
+      <div class="foot-sub">© Coffee Tech Solutions</div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <!-- TOPBAR -->
+    <header class="topbar">
+      <div class="topbar-l">
+        <div class="topbar-breadcrumb" id="crumb">Werk · Dashboard</div>
+        <h1 class="topbar-title" id="page-title">Dashboard</h1>
+      </div>
+      <div class="topbar-r">
+        <div class="status-row">
+          <div class="status-chip ok" title="IMAP: verbonden met imap.strato.com">
+            <span class="sd"></span>IMAP
+          </div>
+          <div class="status-chip ok" title="App: listener actief sinds 07:42">
+            <span class="sd"></span>App
+          </div>
+          <div class="status-chip ok" title="Printer: Brother MFC-J5730DW klaar">
+            <span class="sd"></span>Printer
+          </div>
+        </div>
+        <div class="time-stamp">
+          <strong>14:23</strong><span class="sep">·</span>do 8 mei 2026
+        </div>
+      </div>
+    </header>
+
+    <!-- ────────── DASHBOARD ────────── -->
+    <section class="screen active" id="screen-dashboard">
+
+      <div class="hero">
+        <div class="card hero-stat">
+          <div class="card-title">Vandaag geprint <span class="card-title-action">Bekijk wachtrij →</span></div>
+          <div class="stat-num">12</div>
+          <div class="stat-label">werkorders verwerkt sinds 00:00</div>
+          <div class="stat-delta">▲ 3 t.o.v. gisteren · 98.4% succes</div>
+        </div>
+
+        <div class="card dark status-card">
+          <div>
+            <div class="card-title" style="color:rgba(243,231,212,.4)">Listener status</div>
+            <h3>Magazijn ontvangt e-mails normaal.</h3>
+          </div>
+          <dl class="status-meta">
+            <dt>Mailbox</dt><dd>magazijn@coffee-ts.com</dd>
+            <dt>Server</dt><dd>imap.strato.com</dd>
+            <dt>Sinds</dt><dd>07:42 vandaag</dd>
+            <dt>Printer</dt><dd>Brother MFC-J5730DW</dd>
+          </dl>
+        </div>
+      </div>
+
+      <div class="row-2">
+        <div class="card">
+          <div class="card-title">Recent <span class="card-title-action">Alles tonen →</span></div>
+          <div class="feed">
+            <div class="feed-item">
+              <span class="feed-time">14:18</span>
+              <div class="feed-icon"><svg><use href="#i-check"/></svg></div>
+              <div class="feed-body">
+                <div class="feed-title">Werkorder · Café De Bruine Boon BV</div>
+                <div class="feed-sub">Franke A600 · afleveren</div>
+              </div>
+              <span class="pill pill-ok">Geprint</span>
+            </div>
+            <div class="feed-item">
+              <span class="feed-time">13:47</span>
+              <div class="feed-icon"><svg><use href="#i-check"/></svg></div>
+              <div class="feed-body">
+                <div class="feed-title">Werkorder · Restaurant Het Anker</div>
+                <div class="feed-sub">Schaerer Coffee Soul · ophalen</div>
+              </div>
+              <span class="pill pill-ok">Geprint</span>
+            </div>
+            <div class="feed-item">
+              <span class="feed-time">12:51</span>
+              <div class="feed-icon"><svg><use href="#i-check"/></svg></div>
+              <div class="feed-body">
+                <div class="feed-title">Werkorder · Bistro De Oude Brug</div>
+                <div class="feed-sub">Animo Optibean · afleveren</div>
+              </div>
+              <span class="pill pill-ok">Geprint</span>
+            </div>
+            <div class="feed-item">
+              <span class="feed-time">11:12</span>
+              <div class="feed-icon err"><svg><use href="#i-warn"/></svg></div>
+              <div class="feed-body">
+                <div class="feed-title">Werkorder · Hotel Het Wapen</div>
+                <div class="feed-sub">Printer was offline — hersteld bij 11:14</div>
+              </div>
+              <span class="pill pill-warn">Hersteld</span>
+            </div>
+            <div class="feed-item">
+              <span class="feed-time">10:38</span>
+              <div class="feed-icon"><svg><use href="#i-check"/></svg></div>
+              <div class="feed-body">
+                <div class="feed-title">Werkorder · Brasserie Stadshart</div>
+                <div class="feed-sub">Bravilor Esprecious · afleveren</div>
+              </div>
+              <span class="pill pill-ok">Geprint</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Snelle acties</div>
+          <div class="quick-actions">
+            <div class="qa">
+              <div class="qa-icon"><svg><use href="#i-test"/></svg></div>
+              <div>
+                <div class="qa-text">Test-print versturen</div>
+                <div class="qa-sub">Controleer printer-verbinding</div>
+              </div>
+            </div>
+            <div class="qa">
+              <div class="qa-icon"><svg><use href="#i-refresh"/></svg></div>
+              <div>
+                <div class="qa-text">Mailbox controleren</div>
+                <div class="qa-sub">Forceer een IMAP-fetch nu</div>
+              </div>
+            </div>
+            <div class="qa">
+              <div class="qa-icon"><svg><use href="#i-pause"/></svg></div>
+              <div>
+                <div class="qa-text">Listener pauzeren</div>
+                <div class="qa-sub">Stop tijdelijk met printen</div>
+              </div>
+            </div>
+            <div class="qa">
+              <div class="qa-icon"><svg><use href="#i-download"/></svg></div>
+              <div>
+                <div class="qa-text">Diagnose-rapport</div>
+                <div class="qa-sub">Logs + config voor support</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="mini-stats">
+        <div class="mini">
+          <div class="mini-label">Deze week</div>
+          <div class="mini-num">78</div>
+          <div class="mini-trend">↗ 12% boven gem.</div>
+        </div>
+        <div class="mini">
+          <div class="mini-label">Deze maand</div>
+          <div class="mini-num">312</div>
+          <div class="mini-trend">21 dagen actief</div>
+        </div>
+        <div class="mini">
+          <div class="mini-label">Drukste uur</div>
+          <div class="mini-num">10:00</div>
+          <div class="mini-trend">Gem. 4.2/uur</div>
+        </div>
+        <div class="mini">
+          <div class="mini-label">Succes-ratio</div>
+          <div class="mini-num">98.4%</div>
+          <div class="mini-trend">Laatste 30 dagen</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ────────── TASKS (queue + failed + archive combined) ────────── -->
+    <section class="screen" id="screen-tasks">
+
+      <div class="sub-tabs">
+        <div class="sub-tab on" data-sub="active">Actueel<span class="sub-tab-count">8</span></div>
+        <div class="sub-tab" data-sub="failed">Mislukt<span class="sub-tab-count err">2</span></div>
+        <div class="sub-tab" data-sub="archive">Archief<span class="sub-tab-count">2.847</span></div>
+      </div>
+
+      <!-- SUB: ACTUEEL -->
+      <div class="sub-pane" data-pane="active">
+        <div class="toolbar">
+          <div class="filter-group">
+            <div class="filter on">Alles</div>
+            <div class="filter">Geprint</div>
+            <div class="filter">Bezig</div>
+          </div>
+          <div class="search">
+            <svg><use href="#i-search"/></svg>
+            <input type="text" placeholder="Zoek op bedrijf, machine..." />
+          </div>
+          <div style="margin-left:auto;display:flex;gap:8px">
+            <button class="btn btn-secondary"><svg><use href="#i-download"/></svg>Export CSV</button>
+            <button class="btn btn-danger"><svg><use href="#i-trash"/></svg>Wis voltooid</button>
+          </div>
+        </div>
+        <table class="tbl">
+          <thead>
+            <tr>
+              <th style="width:90px">Tijd</th>
+              <th>Werkorder</th>
+              <th>Afzender</th>
+              <th style="width:120px">Status</th>
+              <th style="width:80px;text-align:right">Acties</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="time">14:18:32</td>
+              <td><div class="subject">Werkorder — Café De Bruine Boon BV</div><div class="from">Franke A600 · afleveren</div></td>
+              <td class="from">intake@coffee-ts.com</td>
+              <td><span class="pill pill-ok">Geprint</span></td>
+              <td class="actions"><button><svg><use href="#i-eye"/></svg></button><button><svg><use href="#i-refresh"/></svg></button></td>
+            </tr>
+            <tr>
+              <td class="time">14:17:11</td>
+              <td><div class="subject">Werkorder — Lunchroom 't Pleintje</div><div class="from">Bravilor Esprecious · ophalen</div></td>
+              <td class="from">intake@coffee-ts.com</td>
+              <td><span class="pill pill-info">Bezig</span></td>
+              <td class="actions"><button><svg><use href="#i-eye"/></svg></button></td>
+            </tr>
+            <tr>
+              <td class="time">13:47:08</td>
+              <td><div class="subject">Werkorder — Restaurant Het Anker</div><div class="from">Schaerer Coffee Soul · ophalen</div></td>
+              <td class="from">intake@coffee-ts.com</td>
+              <td><span class="pill pill-ok">Geprint</span></td>
+              <td class="actions"><button><svg><use href="#i-eye"/></svg></button><button><svg><use href="#i-refresh"/></svg></button></td>
+            </tr>
+            <tr>
+              <td class="time">12:51:44</td>
+              <td><div class="subject">Werkorder — Bistro De Oude Brug</div><div class="from">Animo Optibean 3 · afleveren</div></td>
+              <td class="from">intake@coffee-ts.com</td>
+              <td><span class="pill pill-ok">Geprint</span></td>
+              <td class="actions"><button><svg><use href="#i-eye"/></svg></button><button><svg><use href="#i-refresh"/></svg></button></td>
+            </tr>
+            <tr>
+              <td class="time">11:12:25</td>
+              <td><div class="subject">Werkorder — Hotel Het Wapen</div><div class="from">Jura Giga X3 · ophalen</div></td>
+              <td class="from">intake@coffee-ts.com</td>
+              <td><span class="pill pill-warn">Hersteld</span></td>
+              <td class="actions"><button><svg><use href="#i-eye"/></svg></button><button><svg><use href="#i-refresh"/></svg></button></td>
+            </tr>
+            <tr>
+              <td class="time">10:38:09</td>
+              <td><div class="subject">Werkorder — Brasserie Stadshart</div><div class="from">Bravilor Esprecious · afleveren</div></td>
+              <td class="from">intake@coffee-ts.com</td>
+              <td><span class="pill pill-ok">Geprint</span></td>
+              <td class="actions"><button><svg><use href="#i-eye"/></svg></button><button><svg><use href="#i-refresh"/></svg></button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- SUB: MISLUKT -->
+      <div class="sub-pane" data-pane="failed" style="display:none">
+        <div class="card warm" style="margin-bottom:14px;display:flex;align-items:center;gap:14px;padding:14px 18px">
+          <div style="width:34px;height:34px;border-radius:50%;background:rgba(160,69,64,.12);color:var(--err);display:grid;place-items:center;flex-shrink:0">
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-alert-circle"/></svg>
+          </div>
+          <div style="flex:1">
+            <div style="font-weight:600;font-size:13.5px;letter-spacing:-.01em">2 onopgeloste werkorders nodig actie</div>
+            <div style="font-size:12px;color:var(--ink-mute);margin-top:1px">Na alle pogingen niet geprint. Bekijk de fout en kies een actie.</div>
+          </div>
+          <button class="btn btn-primary"><svg><use href="#i-refresh"/></svg>Alles opnieuw proberen</button>
+          <button class="btn btn-secondary">Markeer alles opgelost</button>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:start;margin-bottom:10px">
+              <div>
+                <div style="font-size:14.5px;font-weight:600;letter-spacing:-.01em">Werkorder — Snackbar De Friet</div>
+                <div style="font-size:12px;color:var(--ink-mute);margin-top:2px">Veromatic Sileo · afleveren · ontvangen 10:02 vandaag</div>
+              </div>
+              <span class="pill pill-err">Mislukt</span>
+            </div>
+            <div style="background:rgba(160,69,64,.05);border:1px solid rgba(160,69,64,.2);border-radius:6px;padding:9px 12px;margin-bottom:12px">
+              <div style="font-family:var(--font-mono);font-size:10px;text-transform:uppercase;letter-spacing:.14em;color:var(--err);margin-bottom:3px">Foutreden · 3 pogingen</div>
+              <div style="font-size:12.5px;color:var(--ink-soft);line-height:1.5">SumatraPDF exit code 2 — Edge headless timeout na 30s. Mogelijke oorzaak: corrupte HTML in e-mail.</div>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <button class="btn btn-primary"><svg><use href="#i-refresh"/></svg>Opnieuw proberen</button>
+              <button class="btn btn-secondary"><svg><use href="#i-edit"/></svg>Wijzig en probeer</button>
+              <button class="btn btn-secondary"><svg><use href="#i-eye"/></svg>Bekijk e-mail</button>
+              <button class="btn btn-secondary">Markeer opgelost</button>
+              <button class="btn btn-danger">Negeer permanent</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:start;margin-bottom:10px">
+              <div>
+                <div style="font-size:14.5px;font-weight:600;letter-spacing:-.01em">Werkorder — Café Het Wapen Centraal</div>
+                <div style="font-size:12px;color:var(--ink-mute);margin-top:2px">Etna Mundo · afleveren · ontvangen gisteren 16:44</div>
+              </div>
+              <span class="pill pill-err">Mislukt</span>
+            </div>
+            <div style="background:rgba(160,69,64,.05);border:1px solid rgba(160,69,64,.2);border-radius:6px;padding:9px 12px;margin-bottom:12px">
+              <div style="font-family:var(--font-mono);font-size:10px;text-transform:uppercase;letter-spacing:.14em;color:var(--err);margin-bottom:3px">Foutreden · 3 pogingen</div>
+              <div style="font-size:12.5px;color:var(--ink-soft);line-height:1.5">Printer "Brother MFC-J5730DW" niet bereikbaar — papier op. Geen handmatig ingrijpen voor retry-window.</div>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <button class="btn btn-primary"><svg><use href="#i-refresh"/></svg>Opnieuw proberen</button>
+              <button class="btn btn-secondary"><svg><use href="#i-edit"/></svg>Wijzig en probeer</button>
+              <button class="btn btn-secondary"><svg><use href="#i-eye"/></svg>Bekijk e-mail</button>
+              <button class="btn btn-secondary">Markeer opgelost</button>
+              <button class="btn btn-danger">Negeer permanent</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB: ARCHIEF -->
+      <div class="sub-pane" data-pane="archive" style="display:none">
+        <div class="toolbar" style="margin-bottom:14px">
+          <div class="search" style="max-width:380px">
+            <svg><use href="#i-search"/></svg>
+            <input type="text" placeholder="Zoek op bedrijf, machine, serienummer..." />
+          </div>
+          <div class="filter-group">
+            <div class="filter on">Alle</div>
+            <div class="filter">Geprint</div>
+            <div class="filter">Mislukt</div>
+          </div>
+          <div style="margin-left:auto;display:flex;gap:8px;align-items:center">
+            <span style="font-family:var(--font-mono);font-size:11px;color:var(--ink-mute)">Van</span>
+            <input type="text" value="01-04-2026" style="width:100px;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:7px 10px;font-family:var(--font-mono);font-size:12px;outline:none" />
+            <span style="font-family:var(--font-mono);font-size:11px;color:var(--ink-mute)">tot</span>
+            <input type="text" value="08-05-2026" style="width:100px;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:7px 10px;font-family:var(--font-mono);font-size:12px;outline:none" />
+            <button class="btn btn-secondary"><svg><use href="#i-download"/></svg>Export</button>
+          </div>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;padding:0 4px;font-family:var(--font-mono);font-size:11px;color:var(--ink-mute);text-transform:uppercase;letter-spacing:.1em">
+          <span><strong style="color:var(--ink);font-weight:600">2.847</strong> records gevonden</span>
+          <span>Pagina 1 van 95</span>
+        </div>
+
+        <table class="tbl">
+          <thead>
+            <tr>
+              <th style="width:120px">Datum &amp; tijd</th>
+              <th>Werkorder</th>
+              <th>Machine</th>
+              <th style="width:90px">Pagina's</th>
+              <th style="width:100px">Status</th>
+              <th style="width:80px;text-align:right">Acties</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td class="time">08-05 14:18</td><td><div class="subject">Café De Bruine Boon BV</div></td><td class="from">Franke A600</td><td class="time">2</td><td><span class="pill pill-ok">Geprint</span></td><td class="actions"><button><svg><use href="#i-eye"/></svg></button><button><svg><use href="#i-refresh"/></svg></button></td></tr>
+            <tr><td class="time">08-05 13:47</td><td><div class="subject">Restaurant Het Anker</div></td><td class="from">Schaerer Coffee Soul</td><td class="time">2</td><td><span class="pill pill-ok">Geprint</span></td><td class="actions"><button><svg><use href="#i-eye"/></svg></button><button><svg><use href="#i-refresh"/></svg></button></td></tr>
+            <tr><td class="time">08-05 12:51</td><td><div class="subject">Bistro De Oude Brug</div></td><td class="from">Animo Optibean 3</td><td class="time">2</td><td><span class="pill pill-ok">Geprint</span></td><td class="actions"><button><svg><use href="#i-eye"/></svg></button><button><svg><use href="#i-refresh"/></svg></button></td></tr>
+            <tr><td class="time">08-05 11:12</td><td><div class="subject">Hotel Het Wapen</div></td><td class="from">Jura Giga X3</td><td class="time">2</td><td><span class="pill pill-warn">Hersteld</span></td><td class="actions"><button><svg><use href="#i-eye"/></svg></button><button><svg><use href="#i-refresh"/></svg></button></td></tr>
+            <tr><td class="time">08-05 10:38</td><td><div class="subject">Brasserie Stadshart</div></td><td class="from">Bravilor Esprecious</td><td class="time">2</td><td><span class="pill pill-ok">Geprint</span></td><td class="actions"><button><svg><use href="#i-eye"/></svg></button><button><svg><use href="#i-refresh"/></svg></button></td></tr>
+            <tr><td class="time">08-05 10:02</td><td><div class="subject">Snackbar De Friet</div></td><td class="from">Veromatic Sileo</td><td class="time">0</td><td><span class="pill pill-err">Mislukt</span></td><td class="actions"><button><svg><use href="#i-eye"/></svg></button><button><svg><use href="#i-refresh"/></svg></button></td></tr>
+            <tr><td class="time">08-05 09:14</td><td><div class="subject">Wijnbar Vinotheek 21</div></td><td class="from">Etna Mundo</td><td class="time">2</td><td><span class="pill pill-ok">Geprint</span></td><td class="actions"><button><svg><use href="#i-eye"/></svg></button><button><svg><use href="#i-refresh"/></svg></button></td></tr>
+            <tr><td class="time">07-05 16:44</td><td><div class="subject">Café Het Wapen Centraal</div></td><td class="from">Etna Mundo</td><td class="time">0</td><td><span class="pill pill-err">Mislukt</span></td><td class="actions"><button><svg><use href="#i-eye"/></svg></button><button><svg><use href="#i-refresh"/></svg></button></td></tr>
+            <tr><td class="time">07-05 15:23</td><td><div class="subject">Lunchroom Het Pleintje</div></td><td class="from">Bravilor Sprso</td><td class="time">2</td><td><span class="pill pill-ok">Geprint</span></td><td class="actions"><button><svg><use href="#i-eye"/></svg></button><button><svg><use href="#i-refresh"/></svg></button></td></tr>
+            <tr><td class="time">07-05 14:09</td><td><div class="subject">Bakkerij Van der Berg</div></td><td class="from">Yunio X80</td><td class="time">2</td><td><span class="pill pill-ok">Geprint</span></td><td class="actions"><button><svg><use href="#i-eye"/></svg></button><button><svg><use href="#i-refresh"/></svg></button></td></tr>
+          </tbody>
+        </table>
+
+        <div style="display:flex;justify-content:center;align-items:center;gap:4px;margin-top:14px">
+          <button class="btn btn-secondary" style="padding:6px 10px">← Vorige</button>
+          <button class="btn btn-primary" style="padding:6px 10px;min-width:32px">1</button>
+          <button class="btn btn-secondary" style="padding:6px 10px;min-width:32px">2</button>
+          <button class="btn btn-secondary" style="padding:6px 10px;min-width:32px">3</button>
+          <span style="padding:0 6px;color:var(--ink-faint);font-family:var(--font-mono);font-size:11px">…</span>
+          <button class="btn btn-secondary" style="padding:6px 10px;min-width:32px">95</button>
+          <button class="btn btn-secondary" style="padding:6px 10px">Volgende →</button>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ────────── LOGS ────────── -->
+    <section class="screen" id="screen-logs">
+      <div class="toolbar">
+        <div class="filter-group">
+          <div class="filter on">Alles</div>
+          <div class="filter">Info</div>
+          <div class="filter">Waarschuwing</div>
+          <div class="filter">Fout</div>
+        </div>
+        <div class="search">
+          <svg><use href="#i-search"/></svg>
+          <input type="text" placeholder="Filter regels..." />
+        </div>
+        <div style="margin-left:auto; display:flex; gap:8px;">
+          <button class="btn btn-secondary"><svg><use href="#i-download"/></svg>Open bestand</button>
+          <button class="btn btn-secondary"><svg><use href="#i-eye-off"/></svg>Leeg scherm</button>
+          <button class="btn btn-danger"><svg><use href="#i-trash"/></svg>Wis logbestand</button>
+        </div>
+      </div>
+
+      <div class="log-wrap">
+        <div class="log-top">
+          <span class="pill">Live · auto-scroll aan</span>
+          <span style="color:rgba(243,231,212,.4); font-family:var(--font-mono); font-size:11px; margin-left:auto;">1,247 regels</span>
+        </div>
+        <div class="log-body">
+<div class="log-line"><span class="log-time">14:18:34</span><span class="log-level ok">OK</span><span class="log-msg">  ✓ Geprint naar Brother MFC-J5730DW (2 pagina's)</span></div>
+<div class="log-line"><span class="log-time">14:18:33</span><span class="log-level info">INFO</span><span class="log-msg">  → SumatraPDF print taak ingediend</span></div>
+<div class="log-line"><span class="log-time">14:18:33</span><span class="log-level info">INFO</span><span class="log-msg">  → Edge converteerde HTML naar PDF (412 KB)</span></div>
+<div class="log-line"><span class="log-time">14:18:32</span><span class="log-level info">INFO</span><span class="log-msg">→ Werkorder ontvangen: Café De Bruine Boon BV</span></div>
+<div class="log-line"><span class="log-time">14:18:32</span><span class="log-level info">INFO</span><span class="log-msg">1 ongelezen bericht(en) in INBOX</span></div>
+<div class="log-line"><span class="log-time">14:17:13</span><span class="log-level ok">OK</span><span class="log-msg">  ✓ Geprint naar Brother MFC-J5730DW (2 pagina's)</span></div>
+<div class="log-line"><span class="log-time">14:17:11</span><span class="log-level info">INFO</span><span class="log-msg">→ Werkorder ontvangen: Lunchroom 't Pleintje</span></div>
+<div class="log-line"><span class="log-time">13:47:10</span><span class="log-level ok">OK</span><span class="log-msg">  ✓ Geprint naar Brother MFC-J5730DW (2 pagina's)</span></div>
+<div class="log-line"><span class="log-time">13:47:08</span><span class="log-level info">INFO</span><span class="log-msg">→ Werkorder ontvangen: Restaurant Het Anker</span></div>
+<div class="log-line"><span class="log-time">12:00:00</span><span class="log-level info">INFO</span><span class="log-msg">IMAP IDLE keepalive (heartbeat)</span></div>
+<div class="log-line"><span class="log-time">11:14:02</span><span class="log-level ok">OK</span><span class="log-msg">  ✓ Hersteld: tweede print-poging gelukt</span></div>
+<div class="log-line"><span class="log-time">11:12:27</span><span class="log-level warn">WARN</span><span class="log-msg">  ⚠ SumatraPDF exit code 1 — printer mogelijk offline. Retry in 30s.</span></div>
+<div class="log-line"><span class="log-time">11:12:25</span><span class="log-level info">INFO</span><span class="log-msg">→ Werkorder ontvangen: Hotel Het Wapen</span></div>
+<div class="log-line"><span class="log-time">10:38:11</span><span class="log-level ok">OK</span><span class="log-msg">  ✓ Geprint naar Brother MFC-J5730DW (2 pagina's)</span></div>
+<div class="log-line"><span class="log-time">10:38:09</span><span class="log-level info">INFO</span><span class="log-msg">→ Werkorder ontvangen: Brasserie Stadshart</span></div>
+<div class="log-line"><span class="log-time">10:02:35</span><span class="log-level err">ERR</span><span class="log-msg">  ✗ Maximaal aantal pogingen overschreden — werkorder als mislukt gemarkeerd</span></div>
+<div class="log-line"><span class="log-time">10:02:33</span><span class="log-level warn">WARN</span><span class="log-msg">  ⚠ Edge timeout na 30s — poging 3/3</span></div>
+<div class="log-line"><span class="log-time">10:02:31</span><span class="log-level info">INFO</span><span class="log-msg">→ Werkorder ontvangen: Snackbar De Friet</span></div>
+<div class="log-line"><span class="log-time">07:42:14</span><span class="log-level ok">OK</span><span class="log-msg">✓ INBOX geopend, wachten op nieuwe e-mails</span></div>
+<div class="log-line"><span class="log-time">07:42:13</span><span class="log-level ok">OK</span><span class="log-msg">✓ Verbonden als magazijn@coffee-ts.com</span></div>
+<div class="log-line"><span class="log-time">07:42:12</span><span class="log-level info">INFO</span><span class="log-msg">Verbinden met imap.strato.com...</span></div>
+<div class="log-line"><span class="log-time">07:42:11</span><span class="log-level info">INFO</span><span class="log-msg">PrinterMagazijn v2.0 gestart</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ────────── STATS ────────── -->
+    <section class="screen" id="screen-stats">
+      <div class="row-3" style="margin-bottom:32px;">
+        <div class="card">
+          <div class="card-title">Vandaag</div>
+          <div class="stat-num" style="font-size:54px">12</div>
+          <div class="stat-label">werkorders</div>
+        </div>
+        <div class="card">
+          <div class="card-title">Deze week</div>
+          <div class="stat-num" style="font-size:54px">78</div>
+          <div class="stat-label">↗ 12% boven gemiddelde</div>
+        </div>
+        <div class="card">
+          <div class="card-title">Totaal</div>
+          <div class="stat-num" style="font-size:54px">2.847</div>
+          <div class="stat-label">sinds installatie · 412 dagen</div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:24px;">
+        <div class="card-title">Prints per uur — vandaag</div>
+        <div class="chart-area">
+          <div class="bar" style="height:8%" data-value="0"></div>
+          <div class="bar" style="height:8%" data-value="0"></div>
+          <div class="bar" style="height:8%" data-value="0"></div>
+          <div class="bar" style="height:8%" data-value="0"></div>
+          <div class="bar" style="height:8%" data-value="0"></div>
+          <div class="bar" style="height:8%" data-value="0"></div>
+          <div class="bar" style="height:8%" data-value="0"></div>
+          <div class="bar" style="height:25%" data-value="1"></div>
+          <div class="bar" style="height:25%" data-value="1"></div>
+          <div class="bar peak" style="height:100%" data-value="4"></div>
+          <div class="bar" style="height:50%" data-value="2"></div>
+          <div class="bar" style="height:75%" data-value="3"></div>
+          <div class="bar" style="height:50%" data-value="2"></div>
+          <div class="bar" style="height:75%" data-value="3"></div>
+          <div class="bar" style="height:50%" data-value="2"></div>
+          <div class="bar" style="height:8%" data-value="0"></div>
+          <div class="bar" style="height:8%" data-value="0"></div>
+          <div class="bar" style="height:8%" data-value="0"></div>
+          <div class="bar" style="height:8%" data-value="0"></div>
+          <div class="bar" style="height:8%" data-value="0"></div>
+          <div class="bar" style="height:8%" data-value="0"></div>
+          <div class="bar" style="height:8%" data-value="0"></div>
+          <div class="bar" style="height:8%" data-value="0"></div>
+          <div class="bar" style="height:8%" data-value="0"></div>
+        </div>
+        <div class="chart-x">
+          <span>00</span><span>02</span><span>04</span><span>06</span><span>08</span>
+          <span>10</span><span>12</span><span>14</span><span>16</span><span>18</span>
+          <span>20</span><span>22</span>
+        </div>
+      </div>
+
+      <div class="row-2">
+        <div class="card">
+          <div class="card-title">Deze week</div>
+          <div class="week-line">
+            <svg viewBox="0 0 600 160" preserveAspectRatio="none">
+              <defs>
+                <linearGradient id="grad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#7d5e3c" stop-opacity="0.35"/>
+                  <stop offset="100%" stop-color="#7d5e3c" stop-opacity="0"/>
+                </linearGradient>
+              </defs>
+              <path d="M 0 100 L 86 70 L 172 90 L 258 40 L 344 60 L 430 30 L 516 75 L 600 50 L 600 160 L 0 160 Z" fill="url(#grad)"/>
+              <path d="M 0 100 L 86 70 L 172 90 L 258 40 L 344 60 L 430 30 L 516 75 L 600 50" fill="none" stroke="#7d5e3c" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+              <circle cx="0"   cy="100" r="3.5" fill="#1a120a"/>
+              <circle cx="86"  cy="70"  r="3.5" fill="#1a120a"/>
+              <circle cx="172" cy="90"  r="3.5" fill="#1a120a"/>
+              <circle cx="258" cy="40"  r="3.5" fill="#1a120a"/>
+              <circle cx="344" cy="60"  r="3.5" fill="#1a120a"/>
+              <circle cx="430" cy="30"  r="3.5" fill="#1a120a"/>
+              <circle cx="516" cy="75"  r="3.5" fill="#1a120a"/>
+              <circle cx="600" cy="50"  r="4" fill="#7d5e3c" stroke="#fff" stroke-width="2"/>
+            </svg>
+          </div>
+          <div class="chart-x" style="margin-top:8px;">
+            <span>ma</span><span>di</span><span>wo</span><span>do</span><span>vr</span><span>za</span><span>zo</span><span style="color:var(--brown);font-weight:600">vandaag</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Verdeling status</div>
+          <div class="stat-donut-row">
+            <div class="donut">
+              <svg viewBox="0 0 100 100" width="200" height="200" style="transform:rotate(-90deg)">
+                <circle cx="50" cy="50" r="36" fill="none" stroke="var(--line)" stroke-width="14"/>
+                <circle cx="50" cy="50" r="36" fill="none" stroke="var(--ok)"   stroke-width="14" stroke-dasharray="223 226" stroke-linecap="butt"/>
+                <circle cx="50" cy="50" r="36" fill="none" stroke="var(--warn)" stroke-width="14" stroke-dasharray="2 226"   stroke-dashoffset="-223"/>
+                <circle cx="50" cy="50" r="36" fill="none" stroke="var(--err)"  stroke-width="14" stroke-dasharray="1 226"   stroke-dashoffset="-225"/>
+              </svg>
+              <div class="donut-center">
+                <div>
+                  <div class="num">98.4%</div>
+                  <div class="lbl">Succes</div>
+                </div>
+              </div>
+            </div>
+            <div class="legend">
+              <div class="legend-item">
+                <span class="legend-sw" style="background:var(--ok)"></span>
+                <span>Geprint</span>
+                <span class="legend-val">2.802</span>
+              </div>
+              <div class="legend-item">
+                <span class="legend-sw" style="background:var(--warn)"></span>
+                <span>Hersteld na retry</span>
+                <span class="legend-val">38</span>
+              </div>
+              <div class="legend-item">
+                <span class="legend-sw" style="background:var(--err)"></span>
+                <span>Mislukt</span>
+                <span class="legend-val">7</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ────────── TEST PRINT ────────── -->
+    <section class="screen" id="screen-test">
+      <div class="test-hero">
+        <h2>Stuur een test naar de printer</h2>
+        <p>Controleer of de Brother MFC-J5730DW alles correct ontvangt. Kies een sjabloon en de testpagina wordt direct geprint.</p>
+        <div class="test-options">
+          <div class="test-option on">Voorbeeld werkorder</div>
+          <div class="test-option">Lege A4</div>
+          <div class="test-option">Kleur-testpagina</div>
+          <div class="test-option">Lettertype-test</div>
+        </div>
+        <button class="btn btn-primary" style="padding:14px 28px;font-size:14px"><svg><use href="#i-test"/></svg>Test-pagina printen</button>
+      </div>
+
+      <div class="row-2">
+        <div class="card">
+          <div class="card-title">Laatste test</div>
+          <div style="display:grid;grid-template-columns:auto 1fr;gap:10px 18px;font-size:13px">
+            <span style="color:var(--ink-mute);font-family:var(--font-mono);font-size:11px">Datum</span><span>8 mei 2026 · 14:02</span>
+            <span style="color:var(--ink-mute);font-family:var(--font-mono);font-size:11px">Sjabloon</span><span>Voorbeeld werkorder</span>
+            <span style="color:var(--ink-mute);font-family:var(--font-mono);font-size:11px">Resultaat</span><span><span class="pill pill-ok">Succesvol</span></span>
+            <span style="color:var(--ink-mute);font-family:var(--font-mono);font-size:11px">Tijd</span><span>2.4 sec</span>
+            <span style="color:var(--ink-mute);font-family:var(--font-mono);font-size:11px">Pagina's</span><span>1</span>
+          </div>
+        </div>
+        <div class="card warm">
+          <div class="card-title">Tip</div>
+          <p style="font-size:13px;color:var(--ink-mute);line-height:1.6">
+            Als de test wel print maar werkorders niet, controleer dan of de printer is geselecteerd in <strong>Instellingen → Printer</strong>. Voor randloos printen en kwaliteit, gebruik de Windows-printervoorkeuren — die worden automatisch overgenomen.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ────────── TOOLS / DIAGNOSE ────────── -->
+    <section class="screen" id="screen-tools">
+      <div class="card" style="margin-bottom:24px">
+        <div class="card-title">Systeem-checks <span class="card-title-action">Opnieuw uitvoeren →</span></div>
+        <div class="check-list">
+          <div class="check">
+            <div class="check-icon ok"><svg><use href="#i-check"/></svg></div>
+            <div class="check-body">
+              <h4>IMAP-verbinding (imap.strato.com:993)</h4>
+              <p>TLS handshake OK · 187 ms</p>
+            </div>
+            <span class="pill pill-ok">OK</span>
+          </div>
+          <div class="check">
+            <div class="check-icon ok"><svg><use href="#i-check"/></svg></div>
+            <div class="check-body">
+              <h4>Authenticatie</h4>
+              <p>Inloggen als magazijn@coffee-ts.com gelukt</p>
+            </div>
+            <span class="pill pill-ok">OK</span>
+          </div>
+          <div class="check">
+            <div class="check-icon ok"><svg><use href="#i-check"/></svg></div>
+            <div class="check-body">
+              <h4>INBOX toegankelijk</h4>
+              <p>1.247 berichten · 0 ongelezen</p>
+            </div>
+            <span class="pill pill-ok">OK</span>
+          </div>
+          <div class="check">
+            <div class="check-icon ok"><svg><use href="#i-check"/></svg></div>
+            <div class="check-body">
+              <h4>Microsoft Edge gevonden</h4>
+              <p>C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe · v124.0</p>
+            </div>
+            <span class="pill pill-ok">OK</span>
+          </div>
+          <div class="check">
+            <div class="check-icon ok"><svg><use href="#i-check"/></svg></div>
+            <div class="check-body">
+              <h4>SumatraPDF beschikbaar</h4>
+              <p>Bundled met installer · v3.5.2</p>
+            </div>
+            <span class="pill pill-ok">OK</span>
+          </div>
+          <div class="check">
+            <div class="check-icon ok"><svg><use href="#i-check"/></svg></div>
+            <div class="check-body">
+              <h4>Printer "Brother MFC-J5730DW" online</h4>
+              <p>Status: Klaar · Wachtrij: leeg</p>
+            </div>
+            <span class="pill pill-ok">OK</span>
+          </div>
+          <div class="check">
+            <div class="check-icon warn"><svg><use href="#i-warn"/></svg></div>
+            <div class="check-body">
+              <h4>Disk-ruimte (logs &amp; temp)</h4>
+              <p>1.2 GB gebruikt · 8.4 GB beschikbaar</p>
+            </div>
+            <span class="pill pill-warn">Let op</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="row-2">
+        <div class="card">
+          <div class="card-title">Diagnose-rapport</div>
+          <p style="font-size:13px;color:var(--ink-mute);line-height:1.6;margin-bottom:16px">
+            Genereer een ZIP-bundel met de laatste 7 dagen logs, je instellingen (wachtwoord weggelaten) en systeem-info. Handig om naar support te sturen als er iets niet werkt.
+          </p>
+          <button class="btn btn-primary"><svg><use href="#i-download"/></svg>Genereer rapport</button>
+        </div>
+        <div class="card">
+          <div class="card-title">Onderhoud</div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <button class="btn btn-secondary" style="justify-content:space-between"><span>Wachtrij-cache wissen</span><svg><use href="#i-trash"/></svg></button>
+            <button class="btn btn-secondary" style="justify-content:space-between"><span>Temp-bestanden opruimen</span><svg><use href="#i-trash"/></svg></button>
+            <button class="btn btn-secondary" style="justify-content:space-between"><span>Listener herstarten</span><svg><use href="#i-refresh"/></svg></button>
+            <button class="btn btn-danger" style="justify-content:space-between"><span>Naar fabrieksinstellingen</span><svg><use href="#i-warn"/></svg></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ────────── SETTINGS ────────── -->
+    <section class="screen" id="screen-settings">
+      <div class="settings-layout">
+        <nav class="settings-nav">
+          <div class="settings-nav-item on" data-tab="mailbox">Mailbox</div>
+          <div class="settings-nav-item" data-tab="printer">Printer</div>
+          <div class="settings-nav-item" data-tab="rules">Filterregels</div>
+          <div class="settings-nav-item" data-tab="prefs">App-voorkeuren</div>
+          <div class="settings-nav-item" data-tab="notifications">Meldingen &amp; geluid</div>
+          <div class="settings-nav-item" data-tab="about">Over</div>
+        </nav>
+
+        <div>
+          <!-- MAILBOX -->
+          <div class="settings-section" data-pane="mailbox">
+            <h2>Mailbox</h2>
+            <p class="sub">Het IMAP-account waar inkomende werkorders op binnenkomen.</p>
+
+            <div class="field">
+              <label>E-mailadres</label>
+              <input class="input" value="magazijn@coffee-ts.com" />
+            </div>
+            <div class="field">
+              <label>Wachtwoord</label>
+              <input class="input" type="password" value="••••••••••••" />
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label>IMAP-server</label>
+                <input class="input" value="imap.strato.com" />
+              </div>
+              <div class="field">
+                <label>Poort</label>
+                <input class="input" value="993" />
+                <p class="hint">993 voor SSL/TLS · 143 voor STARTTLS</p>
+              </div>
+            </div>
+
+            <div style="display:flex;gap:8px;margin-top:12px">
+              <button class="btn btn-primary"><svg><use href="#i-check"/></svg>Opslaan en herverbinden</button>
+              <button class="btn btn-secondary"><svg><use href="#i-zap"/></svg>Verbinding testen</button>
+            </div>
+          </div>
+
+          <!-- PRINTER (hidden) -->
+          <div class="settings-section" data-pane="printer" style="display:none">
+            <h2>Printer</h2>
+            <p class="sub">Selecteer de doelprinter en pas voorkeuren aan.</p>
+
+            <div class="field">
+              <label>Printer</label>
+              <select class="select"><option>Brother MFC-J5730DW</option></select>
+            </div>
+            <div class="field-row">
+              <div class="field"><label>Papierformaat</label><select class="select"><option>A4</option></select></div>
+              <div class="field"><label>Kleurmodus</label><select class="select"><option>Standaard (printerinstelling)</option></select></div>
+            </div>
+            <div class="field-row">
+              <div class="field"><label>Dubbelzijdig</label><select class="select"><option>Enkelzijdig</option></select></div>
+              <div class="field"><label>Schaling</label><select class="select"><option>Aanpassen aan pagina</option></select></div>
+            </div>
+
+            <div style="margin-top:18px;padding-top:18px;border-top:1px dashed var(--line)">
+              <h3 class="section-h" style="margin-bottom:6px">Geavanceerde printerinstellingen</h3>
+              <p style="font-size:12.5px;color:var(--ink-mute);line-height:1.55;margin-bottom:12px">
+                Voor randloos printen, printkwaliteit (DPI), papierladen en andere driver-instellingen — die niet hier instelbaar zijn — open je de Windows-voorkeuren.
+              </p>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button class="btn btn-secondary"><svg><use href="#i-external"/></svg>Open Windows printervoorkeuren</button>
+                <button class="btn btn-secondary"><svg><use href="#i-external"/></svg>Open printerwachtrij</button>
+                <button class="btn btn-secondary"><svg><use href="#i-test"/></svg>Test deze instellingen</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- RULES (hidden) -->
+          <div class="settings-section" data-pane="rules" style="display:none">
+            <h2>Filterregels</h2>
+            <p class="sub">Bepaal welke e-mails worden geprint. Regels worden van boven naar onder gecontroleerd; de eerste die matcht wint. De laatste regel (vangnet) is altijd actief.</p>
+
+            <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:18px">
+
+              <div style="border:1px solid var(--line);border-radius:8px;background:var(--surface);overflow:hidden">
+                <div style="display:flex;align-items:center;gap:12px;padding:12px 16px;background:var(--surface-warm);border-bottom:1px solid var(--line)">
+                  <span style="font-family:var(--font-mono);font-size:10px;color:var(--ink-mute);background:var(--surface);padding:2px 8px;border-radius:99px;border:1px solid var(--line);font-weight:600">REGEL 1</span>
+                  <span style="font-size:13px;font-weight:500;flex:1">Werkorders van het formulier — print</span>
+                  <span class="pill pill-ok">Actief</span>
+                  <button class="btn btn-ghost" style="padding:4px 8px"><svg><use href="#i-edit"/></svg></button>
+                </div>
+                <div style="padding:14px 16px;font-size:12.5px">
+                  <div style="display:grid;grid-template-columns:auto 1fr;gap:6px 14px;color:var(--ink-mute)">
+                    <span>ALS</span><span style="color:var(--ink)">afzender <code style="background:var(--surface-warm);padding:1px 6px;border-radius:3px;font-family:var(--font-mono);font-size:11px">intake@coffee-ts.com</code></span>
+                    <span>EN</span><span style="color:var(--ink)">onderwerp begint met <code style="background:var(--surface-warm);padding:1px 6px;border-radius:3px;font-family:var(--font-mono);font-size:11px">Nieuwe werkorder</code></span>
+                    <span>DAN</span><span style="color:var(--brown-dk);font-weight:600">→ Print direct</span>
+                  </div>
+                </div>
+              </div>
+
+              <div style="border:1px solid var(--line);border-radius:8px;background:var(--surface);overflow:hidden">
+                <div style="display:flex;align-items:center;gap:12px;padding:12px 16px;background:var(--surface-warm);border-bottom:1px solid var(--line)">
+                  <span style="font-family:var(--font-mono);font-size:10px;color:var(--ink-mute);background:var(--surface);padding:2px 8px;border-radius:99px;border:1px solid var(--line);font-weight:600">REGEL 2</span>
+                  <span style="font-size:13px;font-weight:500;flex:1">CTS interne mails — meldingen alleen</span>
+                  <span class="pill pill-ok">Actief</span>
+                  <button class="btn btn-ghost" style="padding:4px 8px"><svg><use href="#i-edit"/></svg></button>
+                </div>
+                <div style="padding:14px 16px;font-size:12.5px">
+                  <div style="display:grid;grid-template-columns:auto 1fr;gap:6px 14px;color:var(--ink-mute)">
+                    <span>ALS</span><span style="color:var(--ink)">afzender eindigt op <code style="background:var(--surface-warm);padding:1px 6px;border-radius:3px;font-family:var(--font-mono);font-size:11px">@coffee-ts.com</code></span>
+                    <span>DAN</span><span style="color:var(--info);font-weight:600">→ Niet printen, wel meldingen tonen</span>
+                  </div>
+                </div>
+              </div>
+
+              <div style="border:1px solid var(--line);border-radius:8px;background:var(--surface);overflow:hidden;opacity:.75">
+                <div style="display:flex;align-items:center;gap:12px;padding:12px 16px;background:var(--surface-warm);border-bottom:1px solid var(--line)">
+                  <span style="font-family:var(--font-mono);font-size:10px;color:var(--ink-mute);background:var(--surface);padding:2px 8px;border-radius:99px;border:1px solid var(--line);font-weight:600">VANGNET</span>
+                  <span style="font-size:13px;font-weight:500;flex:1">Alles wat niet matcht</span>
+                  <span class="pill pill-mute">Vergrendeld</span>
+                </div>
+                <div style="padding:14px 16px;font-size:12.5px">
+                  <div style="display:grid;grid-template-columns:auto 1fr;gap:6px 14px;color:var(--ink-mute)">
+                    <span>ANDERS</span><span style="color:var(--err);font-weight:600">→ Negeren (geen print, log-only)</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <button class="btn btn-secondary"><svg><use href="#i-plus"/></svg>Nieuwe regel toevoegen</button>
+          </div>
+
+          <!-- PREFS (hidden) -->
+          <div class="settings-section" data-pane="prefs" style="display:none">
+            <h2>App-voorkeuren</h2>
+            <p class="sub">Hoe PrinterMagazijn zich gedraagt op deze computer.</p>
+            <div class="toggle">
+              <div class="toggle-text">
+                <div class="toggle-title">Automatisch starten bij Windows-inlog</div>
+                <div class="toggle-sub">Listener begint direct na inloggen, zonder venster.</div>
+              </div>
+              <div class="switch on"></div>
+            </div>
+            <div class="toggle">
+              <div class="toggle-text">
+                <div class="toggle-title">Minimaliseren naar tray bij sluiten</div>
+                <div class="toggle-sub">Sluit-knop verbergt het venster i.p.v. app af te sluiten.</div>
+              </div>
+              <div class="switch on"></div>
+            </div>
+            <div class="toggle">
+              <div class="toggle-text">
+                <div class="toggle-title">Donker thema (sunset)</div>
+                <div class="toggle-sub">Automatisch overschakelen na zonsondergang.</div>
+              </div>
+              <div class="switch"></div>
+            </div>
+          </div>
+
+          <!-- NOTIFICATIONS (hidden) -->
+          <div class="settings-section" data-pane="notifications" style="display:none">
+            <h2>Meldingen &amp; geluid</h2>
+            <p class="sub">Hoe je geattendeerd wordt op nieuwe werkorders, fouten en verbindingen.</p>
+
+            <h3 class="section-h" style="margin-top:20px;margin-bottom:10px">Windows-meldingen</h3>
+            <div class="toggle">
+              <div class="toggle-text">
+                <div class="toggle-title">Bij elke geprinte werkorder</div>
+                <div class="toggle-sub">Toast onderin het scherm met bedrijfsnaam.</div>
+              </div>
+              <div class="switch"></div>
+            </div>
+            <div class="toggle">
+              <div class="toggle-text">
+                <div class="toggle-title">Bij printfouten</div>
+                <div class="toggle-sub">Tonen wanneer een werkorder niet geprint kon worden.</div>
+              </div>
+              <div class="switch on"></div>
+            </div>
+            <div class="toggle">
+              <div class="toggle-text">
+                <div class="toggle-title">Bij verbindingsproblemen</div>
+                <div class="toggle-sub">IMAP-disconnect of authenticatie-fout.</div>
+              </div>
+              <div class="switch on"></div>
+            </div>
+
+            <h3 class="section-h" style="margin-top:24px;margin-bottom:10px">Geluiden</h3>
+            <div class="toggle">
+              <div class="toggle-text">
+                <div class="toggle-title">Geluid bij geprinte werkorder</div>
+                <div class="toggle-sub">Korte ding-klank zodat je hoort dat er iets is geprint.</div>
+              </div>
+              <div class="switch on"></div>
+            </div>
+            <div class="toggle">
+              <div class="toggle-text">
+                <div class="toggle-title">Geluid bij printfout</div>
+                <div class="toggle-sub">Dieper alarm-geluid bij mislukte print.</div>
+              </div>
+              <div class="switch on"></div>
+            </div>
+            <div class="field" style="margin-top:14px">
+              <label>Print-geluid</label>
+              <div style="display:flex;gap:8px;align-items:center">
+                <select class="select" style="flex:1"><option>Chime (standaard)</option><option>Ding</option><option>Bel</option><option>Coffee drip</option><option>Aangepast bestand…</option></select>
+                <button class="btn btn-secondary" style="padding:8px 12px"><svg><use href="#i-volume"/></svg>Beluister</button>
+              </div>
+            </div>
+            <div class="field">
+              <label>Volume</label>
+              <div style="display:flex;align-items:center;gap:10px">
+                <span style="font-family:var(--font-mono);font-size:11px;color:var(--ink-faint)">stil</span>
+                <input type="range" min="0" max="100" value="60" style="flex:1;accent-color:var(--brown)" />
+                <span style="font-family:var(--font-mono);font-size:11px;color:var(--ink-faint)">luid</span>
+              </div>
+            </div>
+
+            <h3 class="section-h" style="margin-top:24px;margin-bottom:6px">Stille uren</h3>
+            <p style="font-size:12.5px;color:var(--ink-mute);line-height:1.55;margin-bottom:12px">Tijdens stille uren worden geluiden onderdrukt en Windows-meldingen alleen getoond bij fouten. Werkorders worden nog steeds geprint.</p>
+            <div class="toggle">
+              <div class="toggle-text">
+                <div class="toggle-title">Stille uren actief</div>
+                <div class="toggle-sub">Dagelijks tussen onderstaande tijden.</div>
+              </div>
+              <div class="switch on"></div>
+            </div>
+            <div class="field-row" style="margin-top:12px">
+              <div class="field">
+                <label>Van</label>
+                <div style="position:relative">
+                  <svg style="position:absolute;left:10px;top:50%;transform:translateY(-50%);width:14px;height:14px;color:var(--ink-faint);stroke-width:1.75" fill="none" stroke="currentColor"><use href="#i-clock"/></svg>
+                  <input class="input" value="22:00" style="padding-left:32px;font-family:var(--font-mono)" />
+                </div>
+              </div>
+              <div class="field">
+                <label>Tot</label>
+                <div style="position:relative">
+                  <svg style="position:absolute;left:10px;top:50%;transform:translateY(-50%);width:14px;height:14px;color:var(--ink-faint);stroke-width:1.75" fill="none" stroke="currentColor"><use href="#i-clock"/></svg>
+                  <input class="input" value="07:00" style="padding-left:32px;font-family:var(--font-mono)" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ABOUT (hidden) -->
+          <div class="settings-section" data-pane="about" style="display:none">
+            <div class="about-card">
+              <div class="about-logo"><img src="assets/icon.png" alt="PrinterMagazijn" /></div>
+              <div class="about-name">PrinterMagazijn</div>
+              <div class="about-meta">Versie 2.0 · gebouwd op Tauri</div>
+              <p class="about-tagline">Auto-printer voor inkomende werkorders. Gemaakt voor de magazijn-PC van Coffee Tech Solutions.</p>
+              <div class="about-links">
+                <button class="btn btn-secondary">Open documentatie</button>
+                <button class="btn btn-secondary">Controleer op updates</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<script>
+  const titles = {
+    dashboard:  { crumb: 'Werk · Dashboard',          title: 'Dashboard' },
+    tasks:      { crumb: 'Werk · Taken',              title: 'Taken' },
+    logs:       { crumb: 'Werk · Logboek',            title: 'Logboek' },
+    stats:      { crumb: 'Inzicht · Statistieken',    title: 'Statistieken' },
+    test:       { crumb: 'Beheer · Test-print',       title: 'Test-print' },
+    tools:      { crumb: 'Beheer · Diagnose',         title: 'Diagnose' },
+    settings:   { crumb: 'Beheer · Instellingen',     title: 'Instellingen' }
+  };
+
+  document.querySelectorAll('.nav-item').forEach(item => {
+    item.addEventListener('click', () => {
+      const name = item.dataset.screen;
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+      item.classList.add('active');
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById('screen-' + name).classList.add('active');
+      document.getElementById('page-title').textContent = titles[name].title;
+      document.getElementById('crumb').textContent      = titles[name].crumb;
+    });
+  });
+
+  document.querySelectorAll('.settings-nav-item').forEach(item => {
+    item.addEventListener('click', () => {
+      const tab = item.dataset.tab;
+      document.querySelectorAll('.settings-nav-item').forEach(n => n.classList.remove('on'));
+      item.classList.add('on');
+      document.querySelectorAll('[data-pane]').forEach(p => p.style.display = 'none');
+      document.querySelector('[data-pane="' + tab + '"]').style.display = '';
+    });
+  });
+
+  document.querySelectorAll('.filter').forEach(f => {
+    f.addEventListener('click', () => {
+      f.parentElement.querySelectorAll('.filter').forEach(x => x.classList.remove('on'));
+      f.classList.add('on');
+    });
+  });
+
+  document.querySelectorAll('.test-option').forEach(o => {
+    o.addEventListener('click', () => {
+      o.parentElement.querySelectorAll('.test-option').forEach(x => x.classList.remove('on'));
+      o.classList.add('on');
+    });
+  });
+
+  document.querySelectorAll('.switch').forEach(s => {
+    s.addEventListener('click', () => s.classList.toggle('on'));
+  });
+
+  // Tasks screen sub-tab switching
+  document.querySelectorAll('.sub-tab').forEach(t => {
+    t.addEventListener('click', () => {
+      const target = t.dataset.sub;
+      t.parentElement.querySelectorAll('.sub-tab').forEach(x => x.classList.remove('on'));
+      t.classList.add('on');
+      document.querySelectorAll('.sub-pane').forEach(p => p.style.display = 'none');
+      const pane = document.querySelector('.sub-pane[data-pane="' + target + '"]');
+      if (pane) pane.style.display = '';
+    });
+  });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,82 @@
+name: Build & Release
+
+# Auto-build on every push to `main` (verification) and create a real
+# GitHub Release with the installer + `latest.json` updater manifest
+# whenever you push a tag like `v2.0.1`.
+
+on:
+  push:
+    branches: [main]
+    tags:     ['v*']
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    permissions:
+      contents: write   # needed to publish releases
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+
+      - name: Cache cargo registry & target
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            .
+          cache-on-failure: true
+
+      - name: Download SumatraPDF (portable)
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path resources
+          Invoke-WebRequest `
+            -Uri 'https://www.sumatrapdfreader.org/dl/prerel/3.5.2/SumatraPDF-3.5.2-64.zip' `
+            -OutFile 'sumatra.zip'
+          Expand-Archive sumatra.zip -DestinationPath sumatra-extract
+          $exe = Get-ChildItem sumatra-extract -Recurse -Filter '*.exe' | Select-Object -First 1
+          Copy-Item $exe.FullName resources/SumatraPDF.exe
+
+      - name: Build service binary
+        run: cargo build --release --bin printermagazijn-service
+
+      - name: Build Tauri app (installer)
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN:            ${{ secrets.GITHUB_TOKEN }}
+          # Signing keys for the auto-updater (optional but recommended).
+          # Generate once with: `cargo tauri signer generate -w ./key`
+          # Then add both as repository secrets.
+          TAURI_SIGNING_PRIVATE_KEY:          ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        with:
+          projectPath: ./src-tauri
+          tagName: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || '' }}
+          releaseName: ${{ startsWith(github.ref, 'refs/tags/') && format('PrinterMagazijn {0}', github.ref_name) || '' }}
+          releaseBody: |
+            ## Wat is nieuw
+
+            Zie de commits voor deze release.
+
+            ### Installatie
+            Download `PrinterMagazijn_*_x64-setup.exe` hieronder en voer uit.
+            De auto-updater werkt vanaf v2.0.0+.
+          releaseDraft: false
+          prerelease: false
+          includeUpdaterJson: true
+          updaterJsonPreferUniversal: false
+
+      - name: Upload service binary to the release
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: pwsh
+        run: |
+          gh release upload "${{ github.ref_name }}" target/release/printermagazijn-service.exe --clobber
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
